@@ -377,6 +377,38 @@
   </div>
 
   <script>
+    document.addEventListener('DOMContentLoaded', () => {
+    // Ֆիլտրերի լցնում
+    populateFilters();
+
+    // Վիճակագրության թարմացում
+    document.getElementById('totalIdeas').textContent =
+      listeners.length * services.length * features.length * delivery.length;
+
+    // Գլխավոր կոճակներ
+    generateBtn.addEventListener('click', generateIdeas);
+    downloadBtn.addEventListener('click', downloadCSV);
+    downloadSelectedBtn.addEventListener('click', downloadSelectedCSV);
+
+    // Որոնում և ֆիլտրեր
+    searchInput.addEventListener('input', filterIdeas);
+    audienceFilter.addEventListener('change', filterIdeas);
+    serviceFilter.addEventListener('change', filterIdeas);
+    featureFilter.addEventListener('change', filterIdeas);
+    deliveryFilter.addEventListener('change', filterIdeas);
+
+    // Էջաչափ
+    itemsPerPageSelect.addEventListener('change', changeItemsPerPage);
+
+    // Էջայնացում
+    firstPageBtn.addEventListener('click', () => goToPage(1));
+    prevPageBtn.addEventListener('click', () => goToPage(currentPage - 1));
+    nextPageBtn.addEventListener('click', () => goToPage(currentPage + 1));
+    lastPageBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(filteredIdeas.length / itemsPerPage);
+      goToPage(totalPages);
+    });
+  });
     const listeners=["Երիտասարդություն","Ֆրիլանսերներ","Փոքր բիզնես","Կորպորատիվ հաճախորդներ","Թոշակառուներ"];
     const services=["Բջջային հավելված","Ֆինանսական ծառայություն","Խորհրդատվական ծառայություն","Վարկային առաջարկներ","Ներդրումային գործիքներ"];
     const features=["Անհատականացում","Խաղայնացում","Ավտոմատացում","Բլոկչեյն թափանցիկության համար","Արհեստական բանականության վրա հիմնված վերլուծություն"];
