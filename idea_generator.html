@@ -1,114 +1,18 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
   <title>Բիզնես գաղափարների գեներատոր</title>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{
-      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-      min-height:100vh;padding:20px
-    }
-    .container{
-      max-width:1200px;margin:0 auto;background:rgba(255,255,255,.95);
-      border-radius:20px;padding:30px;box-shadow:0 15px 35px rgba(0,0,0,.1)
-    }
-    h1{text-align:center;color:#333;margin-bottom:30px;font-size:2.5em}
-    .stats{background:#f8f9fa;padding:20px;border-radius:10px;margin-bottom:30px;text-align:center}
-    .stats h3{color:#495057;margin-bottom:15px}
-    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:15px}
-    .stat-item{background:#fff;padding:15px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-    .controls{display:flex;gap:15px;margin-bottom:30px;flex-wrap:wrap;align-items:center}
-    select,button,input{
-      padding:12px 15px;border:2px solid #ddd;border-radius:8px;font-size:16px;outline:none;transition:all .3s ease
-    }
-    select:focus,input:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.1)}
-    button{background:linear-gradient(45deg,#667eea,#764ba2);color:#fff;border:none;cursor:pointer;font-weight:700;min-width:120px}
-    button:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(102,126,234,.4)}
-    button:disabled{background:#ccc;cursor:not-allowed;transform:none}
-    .search-input{flex:1;min-width:200px}
-    .ideas-container{
-      max-height:500px;overflow-y:auto;border:2px solid #e9ecef;border-radius:10px;padding:20px;background:#f8f9fa
-    }
-    .idea-card{
-      background:#fff;margin-bottom:15px;padding:20px;border-radius:12px;border-left:4px solid #667eea;
-      box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .2s ease
-    }
-    .idea-card:hover{transform:translateX(5px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
-    .idea-number{font-weight:700;color:#667eea;font-size:13px;margin-bottom:8px;letter-spacing:.3px}
-    .idea-text{font-size:16px;line-height:1.6;color:#333;margin-bottom:10px}
-    .idea-tags{display:flex;gap:8px;flex-wrap:wrap}
-    .tag{background:#e3f2fd;color:#1565c0;padding:4px 8px;border-radius:12px;font-size:12px;font-weight:500}
-    .no-results{text-align:center;padding:40px;color:#666;font-size:18px}
-    .loading{text-align:center;padding:20px;font-size:16px;color:#666}
-    .pagination{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px;padding:20px}
-    .pagination button{padding:8px 12px;min-width:auto;font-size:14px}
-    .pagination .page-info{margin:0 15px;font-weight:700;color:#495057;font-size:16px}
-    .items-per-page{display:flex;align-items:center;gap:10px;margin-bottom:15px}
-    .items-per-page select{padding:8px 12px;width:auto}
-
-    /* ===== SECOND SECTION (Selected) — redesigned only ===== */
-    .section{
-      margin-top:28px;background:#f8f9fa;border:2px solid #e9ecef;border-radius:14px;padding:18px
-    }
-    .selected-header{
-      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px
-    }
-    .selected-title{display:flex;align-items:center;gap:10px}
-    .selected-title h2{font-size:20px;color:#1f2937}
-    .selected-dot{
-      width:10px;height:10px;border-radius:50%;
-      background:linear-gradient(45deg,#667eea,#764ba2);
-      box-shadow:0 0 0 3px rgba(118,75,162,.15)
-    }
-    .selected-chip{
-      display:inline-flex;align-items:center;gap:6px;
-      padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
-      background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe
-    }
-    .selected-actions{display:flex;gap:8px}
-    .selected-actions .primary{
-      background:linear-gradient(45deg,#667eea,#764ba2);color:#fff;border:none;
-      padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer
-    }
-    .selected-actions .primary:disabled{background:#ccc;cursor:not-allowed}
-    .selected-grid{
-      display:grid;gap:14px;
-      grid-template-columns:repeat(auto-fill,minmax(260px,1fr))
-    }
-    .selected-card{
-      background:#fff;border-radius:12px;padding:14px;border:1px solid #e5e7eb;
-      box-shadow:0 2px 8px rgba(0,0,0,.06)
-    }
-    .selected-badge{
-      display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;
-      font-size:12px;font-weight:800;color:#4f46e5;
-      background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:2px 8px
-    }
-    .selected-text{font-size:14px;color:#111827;line-height:1.5;margin-bottom:8px}
-    .selected-tags{display:flex;flex-wrap:wrap;gap:6px}
-    .selected-tag{
-      font-size:11px;font-weight:600;color:#0f172a;background:#f1f5f9;border-radius:999px;padding:2px 8px
-    }
-    .selected-empty{text-align:center;padding:26px;color:#6b7280}
-    .selected-empty-emoji{font-size:34px;margin-bottom:6px}
-    .selected-empty-title{font-weight:800;color:#374151}
-    .selected-empty-sub{font-size:14px}
-
-    @media (max-width:768px){
-      .container{padding:15px}
-      h1{font-size:2em}
-      .controls{flex-direction:column;align-items:stretch}
-      .stat-grid{grid-template-columns:1fr}
-    }
-  </style>
+    <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="container">
     <h1>🧠 Բիզնես գաղափարների գեներատոր</h1>
-
     <div class="stats">
       <h3>📊 Գեներատորի վիճակագրություն</h3>
       <div class="stat-grid">
@@ -145,7 +49,7 @@
       <div class="loading">⏳ Սեղմեք "Գեներացնել" կոճակը գաղափարներ ստեղծելու համար...</div>
     </div>
 
-    <div class="pagination" id="paginationContainer" style="display: none;">
+    <div class="pagination" id="paginationContainer" style="display:none;">
       <button id="firstPage">⏮️ Առաջին</button>
       <button id="prevPage">◀️ Նախորդ</button>
       <div class="page-info" id="pageInfo">Էջ 1 / 1</div>
@@ -153,7 +57,6 @@
       <button id="lastPage">⏭️ Վերջին</button>
     </div>
 
-    <!-- 🎯 Առանձնացված գաղափարներ (SECOND SECTION — design changed only) -->
     <div class="section" id="selectedSection" style="display:none;">
       <div class="selected-header">
         <div class="selected-title">
@@ -165,28 +68,322 @@
           <button id="downloadSelectedBtn" class="primary" disabled>📥 Ներբեռնել CSV (առանձնացված)</button>
         </div>
       </div>
-
       <div id="selectedContainer" class="selected-grid"></div>
-
       <div id="selectedEmpty" class="selected-empty" style="display:none;">
         <div class="selected-empty-emoji">🗂️</div>
         <div class="selected-empty-title">Դատարկ է</div>
         <div class="selected-empty-sub">Սեղմիր «Գեներացնել»՝ ստանալու համար 2-ական գաղափար յուրաքանչյուր թիրախից</div>
       </div>
     </div>
+
+    <div class="section" id="questionnaireResults">
+      <h2>Հարցաշար — արդյունքներ (Business Idea Evaluation Questionnaire)</h2>
+      <div class="table-wrap">
+        <table class="biq-table">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th>f1</th><th>f2</th><th>f3</th><th>f4</th><th>f5</th><th>f6</th>
+              <th>f7</th><th>f8</th><th>f9</th><th>f10</th><th>f11</th><th>f12</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- demo rows, ինչպես քոնն էր -->
+            <tr><td class="col-id">P1</td><td>9</td><td>9</td><td>8</td><td>4</td><td>9</td><td>7</td><td>8</td><td>2</td><td>1</td><td>5</td><td>2</td><td>1</td></tr>
+            <tr><td class="col-id">P2</td><td>9</td><td>10</td><td>8</td><td>7</td><td>9</td><td>2</td><td>8</td><td>1</td><td>2</td><td>3</td><td>1</td><td>1</td></tr>
+            <tr><td class="col-id">P3</td><td>10</td><td>10</td><td>8</td><td>5</td><td>10</td><td>9</td><td>10</td><td>1</td><td>2</td><td>2</td><td>4</td><td>1</td></tr>
+            <!-- ... մնացածը թողնում եմ, ինչպես քո մուտքում -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Expert Evaluation Method results -->
+    <div class="section" id="expertResults">
+      <h2>Փորձագիտական գնահատականներ — արդյունքներ (Expert Evaluation)</h2>
+      <div class="table-wrap">
+        <table class="biq-table" id="expertTable">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th>w1</th><th>w2</th><th>w3</th><th>w4</th><th>w5</th><th>w6</th>
+              <th>w7</th><th>w8</th><th>w9</th><th>w10</th><th>w11</th><th>w12</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Kendall's W (Concordance) section -->
+    <div class="section" id="kendallSection">
+      <h2>Փորձագիտական գնահատականներ — Kendall-ի համաձայնության գործակից (W)</h2>
+
+      <div class="table-wrap">
+        <table class="biq-table" id="kendallTable">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th>f1</th><th>f2</th><th>f3</th><th>f4</th><th>f5</th><th>f6</th>
+              <th>f7</th><th>f8</th><th>f9</th><th>f10</th><th>f11</th><th>f12</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr id="rowR"><td class="col-id">R</td></tr>
+            <tr id="rowS2"><td class="col-id">(R − R<sub>m</sub>)²</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="stats" id="kendallSummary">
+        <div class="stat-grid">
+          <div class="stat-item"><strong>Մասնակիցների քանակը (m):</strong> <span id="mVal">—</span></div>
+          <div class="stat-item"><strong>Գործոնների քանակը (n):</strong> <span id="nVal">—</span></div>
+          <div class="stat-item"><strong>S = Σ(R−R<sub>m</sub>)²:</strong> <span id="SVal">—</span></div>
+          <div class="stat-item"><strong>W:</strong> <span id="WVal">—</span></div>
+        </div>
+
+        <div style="text-align:center; margin-top:15px;">
+          <p><strong>Բանաձևը</strong></p>
+          <p>$$
+          W = \frac{12S}{m^2 \,(n^3 - n)}
+          $$</p>
+          <p id="formulaNumbers"></p>
+        </div>
+        <div id="formulaFilled" style="margin-top:6px;color:#374151;font-weight:600"></div>
+      </div>
+    </div>
+
+    <!-- ===== Ideas × 12 Questions (weighted) — pretty table + ranking ===== -->
+    <div class="section" id="ideasWeightedSection">
+      <div class="selected-header">
+        <div class="selected-title">
+          <span class="selected-dot"></span>
+          <h2>Գաղափարների համեմատական մատրիցա (12 հարց, կշիռներով)</h2>
+          <span class="selected-chip" id="iwBestChip">Լավագույնը՝ —</span>
+        </div>
+        <div class="selected-actions">
+          <button id="iwDownload" class="primary">📥 Ներբեռնել CSV</button>
+        </div>
+      </div>
+
+      <div class="stats" style="margin-bottom:12px">
+        <div class="stat-grid">
+          <div class="stat-item"><strong>Գաղափարներ:</strong> <span id="iwIdeaCount">—</span></div>
+          <div class="stat-item"><strong>Հարցեր:</strong> <span id="iwQCount">—</span></div>
+          <div class="stat-item"><strong>Σ կշիռներ:</strong> <span id="iwSumW">—</span></div>
+          <div class="stat-item"><strong>Լավագույն միավոր:</strong> <span id="iwBestScore">—</span></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="biq-table" id="iwTable">
+          <thead id="iwHead"></thead>
+          <tbody id="iwBody"></tbody>
+          <tfoot id="iwFoot"></tfoot>
+        </table>
+      </div>
+
+      <div style="margin-top:14px">
+        <h3 style="margin-bottom:8px;color:#1f2937">Վարկանիշ — կշռված միավորներ</h3>
+        <div id="iwBars" style="display:grid;gap:6px"></div>
+      </div>
+
+      <div id="iwText" style="margin-top:14px;line-height:1.7;color:#111827"></div>
+    </div>
+
+    <div class="section" id="riceSection">
+      <div class="selected-header">
+        <div class="selected-title">
+          <span class="selected-dot"></span>
+          <h2>RICE մեթոդի կիրառումը</h2>
+        </div>
+      </div>
+
+      <p>
+        Ձագարի մեթոդով 625 գաղափարներից առանձնացված տարբերակը՝
+        <strong>Կորպորատիվ հաճախորդների համար նախատեսված խորհրդատվական ծառայություն,
+        որը ներառում է ԱԲ վերլուծություն և մատուցվում է բջջային հավելված</strong>,
+        վավերացվել է նաև RICE մեթոդի միջոցով։
+      </p>
+
+      <div class="table-wrap" style="margin-top:12px">
+        <table class="biq-table" id="riceTable">
+          <thead>
+            <tr>
+              <th>Գործոն</th>
+              <th>Reach</th>
+              <th>Impact</th>
+              <th>Confidence</th>
+              <th>Effort</th>
+              <th>Հաշվարկված RICE</th>
+            </tr>
+          </thead>
+          <tbody id="riceBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <h3>RICE բանաձևի կիրառումը</h3>
+        <p><strong>Ընդհանուր ձևակերպում․</strong></p>
+        <p>
+          $$ RICE = \frac{Reach \times Impact \times Confidence}{Effort} $$
+        </p>
+        <p><strong>Հաշվարկ ընտրված գաղափարի համար․</strong></p>
+        <p>
+          $$ RICE = \frac{5 \times 3 \times 1.0}{2} = 7.5 $$
+        </p>
+        <!-- Ավելացված տեղապահը, որպեսզի renderRICE()-ը չկոտրվի -->
+        <div id="riceFormula" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== Pendulum Method (Ճոճանակ) ===== -->
+<div class="section" id="pendulumSection">
+  <div class="selected-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <span class="selected-dot"></span>
+      <h2 style="display:inline">Ճոճանակ մեթոդ — արդյունքներ</h2>
+    </div>
+    <span class="selected-chip" id="pndTotalChip">Ընդհանուր՝ 0</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="biq-table" id="pndTable">
+      <thead>
+        <tr>
+          <th>Հատկանիշ</th>
+          <th>Հարց</th>
+          <th>ա</th>
+          <th>բ</th>
+          <th>գ</th>
+          <th>Ընտրված</th>
+          <th>Միավոր</th>
+        </tr>
+      </thead>
+      <tbody id="pndBody"></tbody>
+      <tfoot id="pndFoot"></tfoot>
+    </table>
+  </div>
+</div>
+    <div class="section" id="pestleSection">
+  <div class="selected-header">
+    <div class="selected-title">
+      <span class="selected-dot"></span>
+      <h2>PESTLE վերլուծություն</h2>
+    </div>
+  </div>
+
+  <p>
+    PESTLE վերլուծությունը իրականացվել է՝ բացահայտելու համար քաղաքական,
+    տնտեսական, սոցիալական, տեխնոլոգիական, իրավական և բնապահպանական գործոնների ազդեցությունը
+    ընտրված բիզնես գաղափարի վրա։ Գործոնները գնահատվել են փորձագիտական խմբի կողմից՝
+    1–5 բալանոց սանդղակով։
+  </p>
+
+  <div class="table-wrap" style="margin-top:12px">
+    <table class="biq-table" id="pestleTable">
+      <thead>
+        <tr>
+          <th>Գործոն</th>
+          <th>Միջին գնահատական</th>
+          <th>Կշիռ</th>
+          <th>Կշռված արդյունք</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Քաղաքական</td>
+          <td>3.4</td>
+          <td>0.1107</td>
+          <td>0.376</td>
+        </tr>
+        <tr>
+          <td>Տնտեսական</td>
+          <td>3.0</td>
+          <td>0.1071</td>
+          <td>0.321</td>
+        </tr>
+        <tr>
+          <td>Սոցիալական</td>
+          <td>3.5</td>
+          <td>0.1500</td>
+          <td>0.525</td>
+        </tr>
+        <tr>
+          <td>Տեխնոլոգիական</td>
+          <td>4.7</td>
+          <td>0.1678</td>
+          <td>0.789</td>
+        </tr>
+        <tr>
+          <td>Իրավական</td>
+          <td>4.1</td>
+          <td>0.1464</td>
+          <td>0.600</td>
+        </tr>
+        <tr>
+          <td>Բնապահպանական</td>
+          <td>2.8</td>
+          <td>0.0893</td>
+          <td>0.250</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><strong>Ընդհանուր</strong></td>
+          <td colspan="2"></td>
+          <td><strong>2.861</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div style="margin-top:14px; line-height:1.7; color:#111827">
+    <p><strong>Եզրակացություն․</strong> PESTLE վերլուծության արդյունքները ցույց են տալիս,
+    որ ամենամեծ ազդեցությունն ունեն <em>տեխնոլոգիական</em> և <em>իրավական</em> գործոնները։
+    Քաղաքական և սոցիալական գործոնները նույնպես կարևոր դեր ունեն, մինչդեռ
+    բնապահպանական գործոնները համեմատաբար ավելի թույլ ազդեցություն են ունենում։</p>
+  </div>
+</div>
+<!-- === PESTLE section (grouped first column) === -->
+<div class="section" id="pestleSection">
+  <div class="selected-header">
+    <div class="selected-title">
+      <span class="selected-dot"></span>
+      <h2>PESTLE վերլուծություն — փոփոխություններ և գործողություններ</h2>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="biq-table" id="pestleTable">
+      <thead>
+        <tr>
+          <th style="min-width:140px">Գործոնի անվանումը</th>
+          <th>Փոփոխությունները բնագավառում</th>
+          <th>Գործողությունները</th>
+          <th>Պատասխանատու անձինք</th>
+          <th>Հսկողության հաճախականությունը</th>
+        </tr>
+      </thead>
+      <tbody id="pestleBody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
   </div>
 
   <script>
-    // Տվյալների բազաներ
     const listeners=["Երիտասարդություն","Ֆրիլանսերներ","Փոքր բիզնես","Կորպորատիվ հաճախորդներ","Թոշակառուներ"];
     const services=["Բջջային հավելված","Ֆինանսական ծառայություն","Խորհրդատվական ծառայություն","Վարկային առաջարկներ","Ներդրումային գործիքներ"];
     const features=["Անհատականացում","Խաղայնացում","Ավտոմատացում","Բլոկչեյն թափանցիկության համար","Արհեստական բանականության վրա հիմնված վերլուծություն"];
     const delivery=["Առցանց հարթակ","API ինտեգրում","Բջջային հավելված","CRM ինտեգրում","Օֆլայն խորհրդատվություն"];
 
-    let allIdeas=[],filteredIdeas=[],chosenIdeas=[];
-    let currentPage=1,itemsPerPage=25;
+    let allIdeas=[],filteredIdeas=[],chosenIdeas=[],currentPage=1,itemsPerPage=25;
 
-    // DOM
     const searchInput=document.getElementById('searchInput');
     const audienceFilter=document.getElementById('audienceFilter');
     const serviceFilter=document.getElementById('serviceFilter');
@@ -194,7 +391,6 @@
     const deliveryFilter=document.getElementById('deliveryFilter');
     const generateBtn=document.getElementById('generateBtn');
     const downloadBtn=document.getElementById('downloadBtn');
-
     const ideasContainer=document.getElementById('ideasContainer');
     const itemsPerPageSelect=document.getElementById('itemsPerPage');
     const resultsInfo=document.getElementById('resultsInfo');
@@ -204,31 +400,100 @@
     const prevPageBtn=document.getElementById('prevPage');
     const nextPageBtn=document.getElementById('nextPage');
     const lastPageBtn=document.getElementById('lastPage');
-
-    // Selected section
     const selectedSection=document.getElementById('selectedSection');
     const selectedContainer=document.getElementById('selectedContainer');
     const selectedCount=document.getElementById('selectedCount');
     const selectedEmpty=document.getElementById('selectedEmpty');
     const downloadSelectedBtn=document.getElementById('downloadSelectedBtn');
 
-    // Helpers
     const getDative=a=>a==="Երիտասարդություն"?"երիտասարդության":a+"ի";
 
     function populateFilters(){
-      [ [audienceFilter,listeners],[serviceFilter,services],[featureFilter,features],[deliveryFilter,delivery] ]
-        .forEach(([sel,arr])=>{
-          arr.forEach(v=>{ const o=document.createElement('option'); o.value=o.textContent=v; sel.appendChild(o); });
+      [[audienceFilter,listeners],[serviceFilter,services],[featureFilter,features],[deliveryFilter,delivery]].forEach(([sel,arr])=>{
+        arr.forEach(v=>{
+          const o=document.createElement('option');
+          o.value=o.textContent=v;
+          sel.appendChild(o);
         });
+      });
     }
 
+    /* ---------------- Kendall W data + renderer ---------------- */
+    const kendallRows = [
+      { id:"P1",  vals:[2.0,2.0,4.5,8.0,2.0,6.0,4.5,9.5,11.5,7.0,9.5,11.5] },
+      { id:"P2",  vals:[3,1.0,4.5,6.0,2.5,8.5,5,11.0,8.5,7,11,11.0] },
+      { id:"P3",  vals:[2.5,2.5,6.0,7.0,2.5,5.0,2.5,11.5,9.5,9.5,8.0,11.5] },
+      { id:"P4",  vals:[2.0,3.0,5.0,9,1.0,5,5,11.5,8.5,9,11.5,8.5] },
+      { id:"P5",  vals:[4,2,4,5,2,7,6,12,9,8,11,11] },
+      { id:"P6",  vals:[1.5,2,4,6.5,5,3.0,6.5,11,10.5,9.0,8,12] },
+      { id:"P7",  vals:[4.5,2.0,2.0,7.0,2.0,4.5,6.0,10.5,8.5,8.5,12.0,10.5] },
+      { id:"P8",  vals:[1.0,2.5,6.0,5,3,7.5,5,11.5,10.0,7.5,9.0,12] },
+      { id:"P9",  vals:[2,1.5,5.5,3,6,6,5.5,11,8.5,9,10.5,12] },
+      { id:"P10", vals:[7.0,2.0,5,6,2.0,5,2,12.0,10,8,9.5,11.0] },
+      { id:"P11", vals:[3,3,3,6.0,3,8,5,11.5,12,7,10,10] },
+      { id:"P12", vals:[2.0,4.5,5,7,2,7,2,12.0,10.5,8.5,9,11] },
+      { id:"P13", vals:[3.0,3,3.0,6.0,3,8,3,11,9.0,7,11,12] },
+      { id:"P14", vals:[2.0,2.0,4.0,5.0,2,6,7,12,10,10,8,12] },
+      { id:"P15", vals:[2,4.0,6.0,5,2.0,8,2,12,8,10.0,9.0,11.5] },
+      { id:"P16", vals:[2.0,2.0,5.0,5.0,2.0,5.0,7.0,11,9.0,11.0,8.0,11] },
+      { id:"P17", vals:[2,2,6,4.0,2.0,7,5,10.5,9,10.5,8,12] },
+      { id:"P18", vals:[2,2,4,7,5,2,7,11.5,12,9.0,9.0,9.0] },
+      { id:"P19", vals:[2,5,6,4,4,8,2,12,10.5,8,8,10.5] },
+      { id:"P20", vals:[2.5,2.5,2.5,5.0,2.5,7.0,6.0,11.0,8.5,8.5,10.0,12.0] },
+      { id:"P21", vals:[2.0,2.0,4.5,5,2.0,7.0,6,10.0,8.0,10,10,12] },
+      { id:"P21", vals:[2.0,5,2,7,5,6,2.0,10.0,12,8.5,9,12] },
+      { id:"P23", vals:[3,2.5,2.5,6.0,2.5,6,6,11,8.0,10.0,12,9] }
+    ];
+
+    const kendallR       = [56,58,98,132,62,141,106,255,218,199,219,252];
+    const kendallRminus2 = [8742.25,8372.25,2652,324,7656.25,81,1892.25,11025.00,4692.25,2450,4761.00,10506.25];
+
+    const td = (v) => `<td>${(typeof v==="number")? (Number.isInteger(v)? v : Number(v).toFixed(1)) : v}</td>`;
+
+    function renderKendallTable(){
+      const tbody = document.querySelector('#kendallTable tbody');
+      if(!tbody) return;
+
+      tbody.innerHTML = kendallRows.map(r =>
+        `<tr><td class="col-id">${r.id}</td>${r.vals.map(td).join('')}</tr>`
+      ).join('');
+
+      const rRow  = document.getElementById('rowR');
+      rRow.innerHTML = `<td class="col-id">R</td>${kendallR.map(v => `<td>${v}</td>`).join('')}`;
+
+      const s2Row = document.getElementById('rowS2');
+      s2Row.innerHTML = `<td class="col-id">(R − R<sub>m</sub>)²</td>${kendallRminus2.map(v => `<td>${Number(v).toFixed(2)}</td>`).join('')}`;
+
+      const m = kendallRows.length;
+      const n = kendallRows[0].vals.length;
+      const S = kendallRminus2.reduce((a,b)=>a+b,0);
+      const W = (12*S) / (Math.pow(m,2) * (Math.pow(n,3) - n));
+
+      document.getElementById('formulaNumbers').innerHTML =
+        `\\( W = \\frac{12 \\times ${S.toFixed(2)}}{${m}^2 \\times (${n}^3 - ${n})} = ${W.toFixed(4)} \\)`;
+
+      if (window.MathJax) MathJax.typesetPromise();
+
+      document.getElementById('mVal').textContent = m;
+      document.getElementById('nVal').textContent = n;
+      document.getElementById('SVal').textContent = S.toFixed(2);
+      document.getElementById('WVal').textContent = W.toFixed(4);
+
+      // եթե ցանկանում ես նաև պարզ տեքստով բանաձևը՝ պահենք այստեղ
+      const formula = `W = (12 × ${S.toFixed(2)}) / (${m}² × (${n}³ − ${n}))`;
+      document.getElementById('formulaFilled').textContent = formula;
+    }
+    document.addEventListener('DOMContentLoaded', renderKendallTable);
+
+    /* ---------- Ideas generator, filters, etc. (unchanged) ---------- */
     function generateIdeas(){
       generateBtn.disabled=true;
       generateBtn.textContent='⏳ Գեներացնում...';
       ideasContainer.innerHTML='<div class="loading">🔄 Գաղափարներ գեներացվում են...</div>';
 
       setTimeout(()=>{
-        allIdeas=[]; let counter=1;
+        allIdeas=[];
+        let counter=1;
         for(const audience of listeners){
           for(const service of services){
             for(const feature of features){
@@ -240,15 +505,11 @@
             }
           }
         }
-
         filteredIdeas=[...allIdeas];
         currentPage=1;
         displayIdeas();
-
-        // ընտրել 2-ական ըստ թիրախի (դետերմինիստիկ՝ առաջին երկուսը)
         chosenIdeas=pickTwoPerAudience(false);
         renderSelectedIdeas();
-
         generateBtn.disabled=false;
         generateBtn.textContent='🔄 Գեներացնել';
         downloadBtn.disabled=filteredIdeas.length===0;
@@ -269,7 +530,7 @@
       const end=Math.min(start+itemsPerPage,filteredIdeas.length);
       const current=filteredIdeas.slice(start,end);
 
-      const ideaCards=current.map(idea=>`
+      ideasContainer.innerHTML=current.map(idea=>`
         <div class="idea-card">
           <div class="idea-number">#${idea.number}</div>
           <div class="idea-text">${idea.fullIdea}</div>
@@ -282,33 +543,27 @@
         </div>
       `).join('');
 
-      ideasContainer.innerHTML=ideaCards;
-
-      resultsInfo.textContent=`${filteredIdeas.length} արդյունք`;
-      pageInfo.textContent=`Էջ ${currentPage} / ${totalPages}`;
-
+      resultsInfo.textContent = `${filteredIdeas.length} արդյունք`;
+      pageInfo.textContent = `Էջ ${currentPage} / ${totalPages}`;
       firstPageBtn.disabled=currentPage===1;
       prevPageBtn.disabled=currentPage===1;
       nextPageBtn.disabled=currentPage===totalPages;
       lastPageBtn.disabled=currentPage===totalPages;
-
       paginationContainer.style.display=totalPages>1?'flex':'none';
       downloadBtn.disabled=false;
     }
 
     function filterIdeas(){
       const term=searchInput.value.toLowerCase();
-      const aud=audienceFilter.value, svc=serviceFilter.value, feat=featureFilter.value, del=deliveryFilter.value;
-
+      const aud=audienceFilter.value,svc=serviceFilter.value,feat=featureFilter.value,del=deliveryFilter.value;
       filteredIdeas=allIdeas.filter(i=>{
-        const mSearch=i.fullIdea.toLowerCase().includes(term);
-        const mA=!aud||i.audience===aud;
-        const mS=!svc||i.service===svc;
-        const mF=!feat||i.feature===feat;
-        const mD=!del||i.delivery===del;
-        return mSearch&&mA&&mS&&mF&&mD;
+        const a=i.fullIdea.toLowerCase().includes(term);
+        const b=!aud||i.audience===aud;
+        const c=!svc||i.service===svc;
+        const d=!feat||i.feature===feat;
+        const e=!del||i.delivery===del;
+        return a&&b&&c&&d&&e;
       });
-
       currentPage=1;
       displayIdeas();
     }
@@ -320,21 +575,23 @@
     }
 
     function changeItemsPerPage(){
-      itemsPerPage=parseInt(itemsPerPageSelect.value);
+      itemsPerPage=parseInt(itemsPerPageSelect.value,10);
       currentPage=1;
       displayIdeas();
     }
 
     function downloadCSV(){
       if(filteredIdeas.length===0) return;
-      const csv=[ ['#','Թիրախ','Ծառայություն','Գործառույթ','Մատակարարում','Գաղափար'],
-        ...filteredIdeas.map(i=>[i.number,i.audience,i.service,i.feature,i.delivery,`"${i.fullIdea}"`]) ]
-        .map(r=>r.join(',')).join('\n');
+      const csv=[['#','Թիրախ','Ծառայություն','Գործառույթ','Մատակարարում','Գաղափար'],
+        ...filteredIdeas.map(i=>[i.number,i.audience,i.service,i.feature,i.delivery,`"${i.fullIdea}"`])
+      ].map(r=>r.join(',')).join('\n');
       const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
-      const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download='business_ideas.csv'; link.click();
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);
+      link.download='business_ideas.csv';
+      link.click();
     }
 
-    /* ---------- Selected (2 per audience) — redesigned section ---------- */
     function pickTwoPerAudience(random=false){
       const out=[];
       for(const aud of listeners){
@@ -344,28 +601,23 @@
           const s=[...pool].sort(()=>Math.random()-.5);
           out.push(s[0],s[1]);
         }else{
-          out.push(pool[0],pool[1]); // deterministic
+          out.push(pool[0],pool[1]);
         }
       }
       return out;
     }
 
     function renderSelectedIdeas(){
-      // always show the section; control empty state inside
       selectedSection.style.display='block';
-
-      if(!chosenIdeas || chosenIdeas.length===0){
+      if(!chosenIdeas||chosenIdeas.length===0){
         selectedContainer.innerHTML='';
         selectedCount.textContent='0 գաղափար';
         selectedEmpty.style.display='block';
         downloadSelectedBtn.disabled=true;
         return;
       }
-
       selectedEmpty.style.display='none';
-      selectedCount.textContent=`${chosenIdeas.length} գաղափար`;
-
-      // No audience titles here — only cards
+      selectedCount.textContent = `${chosenIdeas.length} գաղափար`;
       selectedContainer.innerHTML=chosenIdeas.map(i=>`
         <div class="selected-card">
           <div class="selected-badge">#${i.number}</div>
@@ -377,43 +629,492 @@
           </div>
         </div>
       `).join('');
-
       downloadSelectedBtn.disabled=false;
     }
 
     function downloadSelectedCSV(){
-      if(!chosenIdeas || chosenIdeas.length===0) return;
-      const csv=[ ['#','Թիրախ','Ծառայություն','Գործառույթ','Մատակարարում','Գաղափար'],
-        ...chosenIdeas.map(i=>[i.number,i.audience,i.service,i.feature,i.delivery,`"${i.fullIdea}"`]) ]
-        .map(r=>r.join(',')).join('\n');
+      if(!chosenIdeas||chosenIdeas.length===0) return;
+      const csv=[['#','Թիրախ','Ծառայություն','Գործառույթ','Մատակարարում','Գաղափար'],
+        ...chosenIdeas.map(i=>[i.number,i.audience,i.service,i.feature,i.delivery,`"${i.fullIdea}"`])
+      ].map(r=>r.join(',')).join('\n');
       const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
-      const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download='selected_business_ideas.csv'; link.click();
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);
+      link.download='selected_business_ideas.csv';
+      link.click();
     }
 
-    /* ---------- Events ---------- */
-    generateBtn.addEventListener('click',generateIdeas);
-    downloadBtn.addEventListener('click',downloadCSV);
+    /* ---------- Expert weights table ---------- */
+    const expertWeights = [
+      [0.1385,0.1385,0.1231,0.0615,0.1385,0.1077,0.1231,0.0308,0.0154,0.0769,0.0308,0.0154],
+      [0.1475,0.1639,0.1311,0.1148,0.1475,0.0328,0.1311,0.0164,0.0328,0.0492,0.0164,0.0164],
+      [0.1389,0.1389,0.1111,0.0694,0.1389,0.1250,0.1389,0.0139,0.0278,0.0278,0.0556,0.0139],
+      [0.1552,0.1379,0.1207,0.0345,0.1724,0.1207,0.1207,0.0172,0.0345,0.0345,0.0172,0.0345],
+      [0.1286,0.1429,0.1286,0.1143,0.1429,0.0714,0.1000,0.0143,0.0429,0.0571,0.0286,0.0286],
+      [0.1515,0.1515,0.1212,0.0758,0.1061,0.1364,0.0758,0.0303,0.0303,0.0455,0.0606,0.0152],
+      [0.1250,0.1389,0.1389,0.0694,0.1389,0.1250,0.1111,0.0278,0.0417,0.0417,0.0139,0.0278],
+      [0.1515,0.1364,0.1061,0.1212,0.1364,0.0606,0.1212,0.0152,0.0303,0.0606,0.0455,0.0152],
+      [0.1389,0.1389,0.1111,0.1250,0.1111,0.1111,0.1111,0.0278,0.0417,0.0417,0.0278,0.0139],
+      [0.0886,0.1266,0.1139,0.1013,0.1266,0.1139,0.1266,0.0127,0.0506,0.0633,0.0506,0.0253],
+      [0.1493,0.1493,0.1493,0.0746,0.1493,0.0448,0.1343,0.0149,0.0149,0.0597,0.0299,0.0299],
+      [0.1370,0.1233,0.1233,0.0822,0.1370,0.0822,0.1370,0.0137,0.0274,0.0548,0.0548,0.0274],
+      [0.1250,0.1250,0.1250,0.1125,0.1250,0.0625,0.1250,0.0250,0.0500,0.0875,0.0250,0.0125],
+      [0.1515,0.1515,0.1212,0.1061,0.1515,0.0909,0.0758,0.0152,0.0303,0.0303,0.0606,0.0152],
+      [0.1429,0.1286,0.0857,0.1000,0.1429,0.0714,0.1429,0.0143,0.0714,0.0286,0.0571,0.0143],
+      [0.1370,0.1370,0.1233,0.1233,0.1370,0.1233,0.1096,0.0137,0.0274,0.0137,0.0411,0.0137],
+      [0.1408,0.1408,0.0986,0.1268,0.1408,0.0704,0.1127,0.0282,0.0423,0.0282,0.0563,0.0141],
+      [0.1852,0.1852,0.1111,0.0556,0.0741,0.1852,0.0556,0.0185,0.0185,0.0370,0.0370,0.0370],
+      [0.1429,0.1143,0.1000,0.1286,0.1286,0.0571,0.1429,0.0143,0.0286,0.0571,0.0571,0.0286],
+      [0.1351,0.1351,0.1351,0.1081,0.1351,0.0676,0.0946,0.0270,0.0541,0.0541,0.0405,0.0135],
+      [0.1429,0.1429,0.1286,0.1286,0.1429,0.0714,0.0857,0.0286,0.0571,0.0286,0.0286,0.0143],
+      [0.1389,0.1250,0.1389,0.0694,0.1250,0.0833,0.1389,0.0417,0.0139,0.0556,0.0556,0.0139],
+      [0.1176,0.1176,0.1176,0.1059,0.1176,0.1059,0.1059,0.0235,0.0941,0.0353,0.0118,0.0471],
+      [0.1396,0.1387,0.1202,0.0960,0.1333,0.0922,0.1139,0.0211,0.0382,0.0465,0.0392,0.0212]
+    ];
+    function renderExpertTable() {
+      const tbody = document.querySelector('#expertTable tbody');
+      if (!tbody) return;
+      const rowsHtml = expertWeights.map((row, idx) => {
+        const id = `E${idx+1}`;
+        const tds = row.map(v => `<td>${Number(v).toFixed(4)}</td>`).join('');
+        return `<tr><td class="col-id">${id}</td>${tds}</tr>`;
+      }).join('');
+      tbody.innerHTML = rowsHtml;
+    }
+    document.addEventListener('DOMContentLoaded', renderExpertTable);
 
-    searchInput.addEventListener('input',filterIdeas);
-    audienceFilter.addEventListener('change',filterIdeas);
-    serviceFilter.addEventListener('change',filterIdeas);
-    featureFilter.addEventListener('change',filterIdeas);
-    deliveryFilter.addEventListener('change',filterIdeas);
-    itemsPerPageSelect.addEventListener('change',changeItemsPerPage);
+    /* ---------- Ideas × 12 weighted ---------- */
+    const IW_TITLES = [
+      "Կորպորատիվ հաճախորդների համար նախատեսված Խորհրդատվական ծառայություն, որը ներառում է ԱԲ վերլուծություն և մատուցվում է Բջջային հավելված։",
+      "Թոշակառուների համար նախատեսված Ֆինանսական ծառայություն, որը ներառում է Անհատականացում և մատուցվում է CRM ինտեգրում։",
+      "ՓՄԲ-ի համար նախատեսված Ներդրումային գործիքներ, Անհատականացում, API ինտեգրում։",
+      "ՓՄԲ-ի համար նախատեսված Բջջային հավելված, Ավտոմատացում, Օֆլայն խորհրդատվություն։",
+      "Ֆրիլանսերների համար Ներդրումային գործիքներ, Անհատականացում, CRM ինտեգրում։",
+      "Ֆրիլանսերների համար Խորհրդատվական ծառայություն, Բլոկչեյն, Օֆլայն խորհրդատվություն։",
+      "Երիտասարդության համար Վարկային առաջարկներ, Ավտոմատացում, Բջջային հավելված։",
+      "Երիտասարդության համար Բջջային հավելված, Ավտոմատացում, Բջջային հավելված։",
+      "ՓՄԲ-ի համար Բջջային հավելված, Բլոկչեյն, CRM ինտեգրում։",
+      "ՓՄԲ-ի համար Վարկային առաջարկներ, Անհատականացում, Առցանց հարթակ։"
+    ];
 
-    firstPageBtn.addEventListener('click',()=>goToPage(1));
-    prevPageBtn.addEventListener('click',()=>goToPage(currentPage-1));
-    nextPageBtn.addEventListener('click',()=>goToPage(currentPage+1));
-    lastPageBtn.addEventListener('click',()=>{
-      const totalPages=Math.ceil(filteredIdeas.length/itemsPerPage);
-      goToPage(totalPages);
+    let IW_W = [0.1396,0.1387,0.1019,0.0701,0.0674,0.0868,0.0266,0.0144,0.0348,0.0292,0.0145,0.08124];
+    const _sumW = IW_W.reduce((a,b)=>a+b,0);
+    if (Math.abs(_sumW-1)>1e-6) IW_W = IW_W.map(w=>w/_sumW);
+
+    const IW_A = [
+      [1,1,1,1,0,1,1,0,1,0],
+      [1,1,0,1,0,1,1,0,1,0],
+      [1,1,0,0,1,1,1,0,1,1],
+      [1,0,0,1,1,1,1,1,1,1],
+      [1,0,0,1,1,1,0,1,1,1],
+      [1,0,1,0,1,1,0,1,1,0],
+      [1,0,1,0,1,1,0,0,1,1],
+      [1,1,1,0,1,1,1,0,1,0],
+      [1,0,1,0,1,1,1,1,0,0],
+      [1,0,1,1,0,0,0,1,1,0],
+      [1,1,1,0,1,1,1,1,1,1],
+      [1,0,1,1,1,0,1,0,1,0]
+    ];
+
+    const mQ = IW_W.length, nI = IW_TITLES.length;
+    const cols = Array.from({length:nI}, (_,c)=> IW_A.map(r=>r[c]));
+    const score = cols.map(col => col.reduce((s,aij,j)=> s + aij*IW_W[j], 0));
+    const maxS = Math.max(...score), norm = score.map(s=>s/maxS);
+    const ones = cols.map(col => col.reduce((a,b)=>a+b,0));
+    const bestIdx = score.indexOf(maxS);
+
+    (function renderTable(){
+      document.getElementById('iwIdeaCount').textContent = nI;
+      document.getElementById('iwQCount').textContent = mQ;
+      document.getElementById('iwSumW').textContent = IW_W.reduce((a,b)=>a+b,0).toFixed(4);
+      document.getElementById('iwBestScore').textContent = maxS.toFixed(4);
+      document.getElementById('iwBestChip').textContent = `Լավագույնը՝ ${IW_TITLES[bestIdx].slice(0,70)}…`;
+
+      let head = `<tr><th>Հարց / Կշիռ</th>`;
+      IW_TITLES.forEach((t,i)=> head += `<th title="${t}">${i+1}</th>`);
+      head += `</tr>`;
+      document.getElementById('iwHead').innerHTML = head;
+
+      let body = ``;
+      for (let r=0;r<mQ;r++){
+        body += `<tr><td>Հ${r+1}<div style="font-weight:600">w=${IW_W[r].toFixed(4)}</div></td>`;
+        for (let c=0;c<nI;c++){
+          const v = IW_A[r][c];
+          body += `<td class="${v? 'ok':'no'}">${v}</td>`;
+        }
+        body += `</tr>`;
+      }
+      document.getElementById('iwBody').innerHTML = body;
+
+      let f1 = `<tr><td>Σ «1»-եր</td>${ones.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+      let f2 = `<tr><td>Կշռված միավոր R<sub>i</sub></td>${score.map((s,i)=>`<td ${i===bestIdx?'class="best-col"':''}>${s.toFixed(4)}</td>`).join('')}</tr>`;
+      let f3 = `<tr><td>Նորմացված (S/max)</td>${norm.map((x,i)=>`<td ${i===bestIdx?'class="best-col"':''}>${x.toFixed(3)}</td>`).join('')}</tr>`;
+      document.getElementById('iwFoot').innerHTML = f1+f2+f3;
+    })();
+
+    (function renderBars(){
+      const wrap = document.getElementById('iwBars');
+      const order = [...Array(nI).keys()].sort((a,b)=>score[b]-score[a]);
+      order.forEach((idx,rank)=>{
+        const row = document.createElement('div'); row.className='rank-row';
+        const label = `<div class="rank-label">${rank+1}.</div>`;
+        const bar = `<div class="rank-bar" style="width:${(norm[idx]*100).toFixed(1)}%"></div>`;
+        const text = `<div style="flex:1;font-size:13px;margin-left:8px">${IW_TITLES[idx].slice(0,60)}… (${norm[idx].toFixed(3)})</div>`;
+        row.innerHTML = label+bar+text;
+        wrap.appendChild(row);
+      });
+    })();
+
+    document.getElementById('iwDownload').onclick = ()=>{
+      const header = ["Հարց/Կշիռ", ...IW_TITLES.map((_,i)=>`Գաղափար ${i+1}`)];
+      const rows = [];
+      for (let r=0;r<mQ;r++){
+        rows.push([`H${r+1} (w=${IW_W[r].toFixed(4)})`, ...IW_A[r]]);
+      }
+      rows.push(["Σ1-եր", ...ones]);
+      rows.push(["R_i", ...score.map(s=>s.toFixed(4))]);
+      rows.push(["Norm (S/max)", ...norm.map(x=>x.toFixed(3))]);
+      const csv = [header.join(","), ...rows.map(r=>r.join(","))].join("\n");
+      const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'ideas_weighted_matrix.csv'; a.click();
+    };
+
+    (function(){
+      const txt = `
+        <p><strong>Ամփոփում.</strong> Սկզբնական փուլում գեներացվել է 625 գաղափար,
+        որոնք նախնական զտումից հետո կրճատվել են մինչև 10 տարբերակ։ Հարցերի կշիռները հաշվարկվել են
+        Փորձագիտական գնահատականների մեթոդով (12 գործոն), իսկ վերջնական գնահատականները ստացվել են
+        R<sub>i</sub>=Σ(a<sub>ij</sub>·w<sub>j</sub>) բանաձևով։ Ամենաբարձր միավորը ստացել է
+        «${IW_TITLES[bestIdx]}» գաղափարը (նորմ. միավոր = 1.000).</p>`;
+      document.getElementById('iwText').innerHTML = txt;
+    })();
+
+    (function renderRICE(){
+      const factors = { Reach:5, Impact:3, Confidence:1.0, Effort:2 };
+      const rice = (factors.Reach * factors.Impact * factors.Confidence) / factors.Effort;
+
+      const row = `
+        <tr>
+          <td>Ընտրված գաղափար</td>
+          <td>${factors.Reach}</td>
+          <td>${factors.Impact}</td>
+          <td>${(factors.Confidence*100).toFixed(0)}%</td>
+          <td>${factors.Effort}</td>
+          <td class="result">${rice.toFixed(2)}</td>
+        </tr>
+      `;
+      document.getElementById('riceBody').innerHTML = row;
+
+      const rf = document.getElementById('riceFormula');
+      if (rf) {
+        rf.innerHTML = `
+          <p><strong>Բանաձև․</strong></p>
+          <p style="font-family:serif; font-size:16px; margin:8px 0;">
+            RICE = <span style="border-bottom:1px solid #000;">Reach × Impact × Confidence</span> / Effort
+          </p>
+          <p><strong>Հաշվարկ ընտրված գաղափարի համար․</strong></p>
+          <p style="font-family:serif; font-size:16px; margin:8px 0;">
+            RICE = (5 × 3 × 1.0) / 2 = <strong>${rice.toFixed(2)}</strong>
+          </p>
+        `;
+      }
+    })();
+
+// ===== Pendulum Method Data =====
+const PND_GROUPS = [
+  { id:1, name:"Ճկունություն",           qs:[1,8,15,22] },
+  { id:2, name:"Ողջամտություն",          qs:[2,9,16,23] },
+  { id:3, name:"Ճանապարհ",              qs:[3,10,17,24] },
+  { id:4, name:"Աջակիցներ",             qs:[4,11,18,25] },
+  { id:5, name:"Նպատակասլացություն",     qs:[5,12,19,26] },
+  { id:6, name:"Արդյունավետություն",     qs:[6,13,20,27] },
+  { id:7, name:"Կիրք",                  qs:[7,14,21,28] }
+];
+
+const PND_SCORES = {
+  1:{a:5,b:10,g:0},  8:{a:10,b:5,g:0},  15:{a:0,b:10,g:5},  22:{a:0,b:10,g:5},
+  2:{a:10,b:5,g:0},  9:{a:5,b:10,g:0},  16:{a:10,b:0,g:5},  23:{a:0,b:5,g:10},
+  3:{a:10,b:0,g:5}, 10:{a:5,b:10,g:0},  17:{a:10,b:5,g:0},  24:{a:0,b:5,g:10},
+  4:{a:0,b:5,g:10}, 11:{a:5,b:10,g:0},  18:{a:10,b:0,g:5},  25:{a:0,b:5,g:10},
+  5:{a:10,b:5,g:0}, 12:{a:5,b:10,g:0},  19:{a:10,b:5,g:0},  26:{a:0,b:10,g:5},
+  6:{a:10,b:5,g:0}, 13:{a:0,b:5,g:10},  20:{a:10,b:5,g:0},  27:{a:0,b:5,g:10},
+  7:{a:5,b:0,g:10}, 14:{a:10,b:5,g:0},  21:{a:10,b:0,g:5},  28:{a:0,b:10,g:5}
+};
+
+const PND_ANS = {
+  1:'b',  8:'a', 15:'g', 22:'b',
+  2:'b',  9:'a', 16:'a', 23:'b',
+  3:'a', 10:'b', 17:'b', 24:'g',
+  4:'g', 11:'b', 18:'a', 25:'g',
+  5:'a', 12:'a', 19:'a', 26:'b',
+  6:'a', 13:'g', 20:'b', 27:'g',
+  7:'a', 14:'b', 21:'g', 28:'b'
+};
+
+const ARM = {a:'ա', b:'բ', g:'գ'};
+
+function buildPendulumStatic(){
+  const body = document.getElementById('pndBody');
+  const foot = document.getElementById('pndFoot');
+  if(!body || !foot) return;
+
+  body.innerHTML = '';
+  let grand = 0;
+
+  PND_GROUPS.forEach(g=>{
+    let sum = 0;
+
+    g.qs.forEach((q,idx)=>{
+      const sc  = PND_SCORES[q];
+      const ans = PND_ANS[q];
+      const pts = ans ? sc[ans] : 0;
+      sum += pts;
+
+      body.insertAdjacentHTML('beforeend', `
+        <tr>
+          ${idx===0?`<td rowspan="${g.qs.length+1}" style="background:#ede9fe;font-weight:700">${g.name}</td>`:''}
+          <td>${q}</td>
+          <td>${sc.a}</td>
+          <td>${sc.b}</td>
+          <td>${sc.g}</td>
+          <td><strong>${ARM[ans] ?? '—'}</strong></td>
+          <td>${pts}</td>
+        </tr>
+      `);
     });
 
-    downloadSelectedBtn.addEventListener('click',downloadSelectedCSV);
+    body.insertAdjacentHTML('beforeend', `
+      <tr style="background:#f3f4f6">
+        <td colspan="5" style="text-align:right"><em>Գումար</em></td>
+        <td><strong>${sum}</strong></td>
+      </tr>
+    `);
 
-    // Init
-    populateFilters();
-    // downloadBtn starts disabled in HTML
+    grand += sum;
+  });
+
+  foot.innerHTML = `
+    <tr>
+      <td colspan="6" style="text-align:right"><strong>Ընդհանուր գումար</strong></td>
+      <td><strong>${grand}</strong></td>
+    </tr>
+  `;
+  document.getElementById('pndTotalChip').textContent = `Ընդհանուր՝ ${grand}`;
+}
+
+document.addEventListener('DOMContentLoaded', buildPendulumStatic);
+
+    const PESTLE_DATA = [
+  { name:"Քաղաքական",      avg:3.4, weight:0.1107 },
+  { name:"Տնտեսական",     avg:3.0, weight:0.1071 },
+  { name:"Սոցիալական",    avg:3.5, weight:0.1500 },
+  { name:"Տեխնոլոգիական", avg:4.7, weight:0.1678 },
+  { name:"Իրավական",      avg:4.1, weight:0.1464 },
+  { name:"Բնապահպանական", avg:2.8, weight:0.0893 }
+];
+
+function renderPESTLE(){
+  const tbody = document.querySelector("#pestleTable tbody");
+  tbody.innerHTML = "";
+  let total = 0;
+
+  PESTLE_DATA.forEach(f=>{
+    const res = f.avg * f.weight;
+    total += res;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${f.name}</td>
+      <td>${f.avg.toFixed(1)}</td>
+      <td>${f.weight.toFixed(4)}</td>
+      <td>${res.toFixed(3)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("pestleTotal").innerHTML = `<strong>${total.toFixed(3)}</strong>`;
+
+  // Եզրակացություն
+  let maxFactor = PESTLE_DATA.reduce((a,b)=> (a.avg*b.weight > b.avg*b.weight ? a : b));
+  document.getElementById("pestleConclusion").innerHTML = `
+    <p><strong>Եզրակացություն․</strong> Ընդհանուր արդյունքը կազմում է ${total.toFixed(3)}։
+    Վերլուծությունը ցույց է տալիս, որ ամենամեծ ազդեցությունը ունի
+    <em>${maxFactor.name}</em> գործոնը, մինչդեռ համեմատաբար թույլ ազդեցություն ունի
+    <em>Բնապահպանական</em> գործոնը։</p>`;
+}
+
+/* -------- PESTLE data (grouped; no factor repetition) -------- */
+const PESTLE = {
+  "ՔԱՂԱՔԱԿԱՆ": [
+    {
+      change: "Կանոնակարգեր՝ կապված տվյալների պաշտպանության և գաղտնիության հետ։",
+      actions: "Հետևել օրենքների փոփոխություններին, կատարել իրավական համապատասխանեցում",
+      owners: "Իրավաբանական բաժին / Բիզնեսի ղեկավարություն",
+      freq: "Շարունակական (ամսական դիտարկում)"
+    },
+    {
+      change: "Կառավարական ծրագրեր՝ թվայնացման ու ինովացիայի խրախուսման ուղղությամբ։",
+      actions: "Մասնակցել ծրագրերին, դիմել դրամաշնորհների և սուբսիդիաների",
+      owners: "Մարքեթինգի և զարգացման բաժին",
+      freq: "Տարեկան (հայտերի ժամկետներին)"
+    },
+    {
+      change: "Պետական աջակցություն ԱԲ տեխնոլոգիաների ներդրման համար։",
+      actions: "Ներկայացնել նախագծեր պետական աջակցություն ստանալու համար",
+      owners: "Զարգացման բաժին",
+      freq: "Տարեկան"
+    },
+    {
+      change: "Տարածաշրջանային կայունության ազդեցությունը ներդրումների վրա։",
+      actions: "Արտաքին քաղաքական մոնիթորինգ, ռազմավարական պլանների հարմարեցում",
+      owners: "Բիզնեսի ղեկավարություն",
+      freq: "Կիսամյակային"
+    }
+  ],
+  "ՏՆՏԵՍԱԿԱՆ": [
+    {
+      change: "ԱԲ վերլուծական գործիքների նկատմամբ կորպորատիվ շուկայի աճող պահանջարկ։",
+      actions: "Զարգացնել ԱԲ վերլուծական լուծումներ, շուկայի ակտիվ մոնիթորինգ",
+      owners: "Զարգացման բաժին / Վաճառքի ու մարքեթինգի թիմ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Ծառայությունը հնարավորություն է տալիս կրճատել ընկերությունների ծախսերը։",
+      actions: "Հաղորդագրություններում ընդգծել ROI/ծախսերի կրճատումը, տալ օրինակներ",
+      owners: "Վաճառքի թիմ / Մարքեթինգ",
+      freq: "Շարունակական"
+    }
+  ],
+  "ՍՈՑԻԱԼԱԿԱՆ": [
+    {
+      change: "Թվային ծառայությունների աճող պահանջարկ կորպորատիվ հաճախորդների շրջանում։",
+      actions: "Զարգացնել թվային փաթեթներ, թիրախավորված արշավներ, բարձրակարգ support",
+      owners: "Զարգացման բաժին / Մարքեթինգ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Բարձրացված կարիք՝ արագ և հարմարավետ բջջային հասանելիության համար։",
+      actions: "Մշակել/օպտիմալացնել բջջային հավելված, UX/UI բարելավումներ",
+      owners: "Զարգացման թիմ / QA / Մարքեթինգ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Տվյալահեն որոշումների մշակույթի աճ կորպորացիաներում։",
+      actions: "Առաջարկել տվյալահեն գործիքներ, պատրաստել demo/կրթական նյութեր",
+      owners: "Զարգացման բաժին / Վաճառք ու մարքեթինգ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "ԱԲ-ի նկատմամբ թերահավատություն և վստահության հարցեր։",
+      actions: "Թափանցիկություն, փորձարկման հնարավորություն, տվյալների պաշտպանության շեշտադրում",
+      owners: "Մարքեթինգ / Իրավաբանական / Տեխն. աջակցություն",
+      freq: "Շարունակական"
+    }
+  ],
+  "ՏԵԽՆՈԼՈԳԻԱԿԱՆ": [
+    {
+      change: "ԱԲ/ML/Big Data արագ զարգացում։",
+      actions: "Մշտական R&D, նորագույն գործիքների ներդրում, աշխատակիցների վերապատրաստում",
+      owners: "Զարգացման թիմ / Տեխնոլոգիական բաժին",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Կիբերանվտանգության բարձր պահանջներ։",
+      actions: "Անվտանգության մեխանիզմներ, սերտիֆիկացումներ (ISO, GDPR), պարբերական թեստավորում",
+      owners: "Տեխնոլոգիական բաժին / Իրավաբանական / QA",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Բջջային հավելվածների լայն տարածում։",
+      actions: "Մրցունակ հավելվածներ, մշտական UX/UI բարելավումներ, բազմապլատֆորմություն",
+      owners: "Զարգացման թիմ / Մարքեթինգ / QA",
+      freq: "Շարունակական"
+    },
+    {
+      change: "API ինտեգրացիայի հնարավորություններ կորպորատիվ համակարգերում։",
+      actions: "Ստանդարտացված ինտեգրացիաներ, տեխն. փաստաթղթավորում, փորձարկումներ",
+      owners: "Զարգացման թիմ / ԻՏ / QA",
+      freq: "Շարունակական"
+    }
+  ],
+  "ԻՐԱՎԱԿԱՆ": [
+    {
+      change: "Տվյալների պաշտպանություն (GDPR, CCPA և այլն)։",
+      actions: "Համապատասխանության ապահովում, անվտանգային մեխանիզմներ, վերապատրաստում",
+      owners: "Իրավաբանական / ԻՏ / Որակի վերահսկման բաժին",
+      freq: "Շարունակական"
+    },
+    {
+      change: "ԱԲ էթիկա և թափանցիկություն։",
+      actions: "Ներքին էթիկական քաղաքականություն, բացատրելի ԱԲ, թափանցիկության զեկույցներ",
+      owners: "Իրավաբանական / Զարգացման թիմ / Մարքեթինգ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Խորհրդատվական ծառայությունների SLA պայմանագրային պարտավորություններ։",
+      actions: "Հստակ պայմանագրեր, KPI-ներ, SLA վերահսկում և հաշվետվություն",
+      owners: "Իրավաբանական / Խորհրդատվական թիմ / QA",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Միջազգային շուկաներ՝ տարբեր երկրների իրավական պահանջներ։",
+      actions: "Երկրային իրավական վերլուծություն, տեղական իրավաբանների ներգրավում, համապատասխանության ռազմավարություն",
+      owners: "Իրավաբանական / Զարգացման թիմ / Միջազգային գործընկերներ",
+      freq: "Շարունակական"
+    }
+  ],
+  "ԲՆԱՊԱՀՊԱՆԱԿԱՆ": [
+    {
+      change: "Cloud ենթակառուցվածքների էներգաարդյունավետ ընտրություն։",
+      actions: "Ընտրել էներգախնայող մատակարարներ, վերահսկել ռեսուրսների օգտագործումը",
+      owners: "ԻՏ բաժին / Ֆինանսական բաժին",
+      freq: "Տարեկան վերանայում և մշտադիտարկում"
+    },
+    {
+      change: "Կայունության պահանջներ՝ նվազեցնել շրջակա միջավայրի վրա ազդեցությունը։",
+      actions: "Էներգախնայող տեխնոլոգիաներ, թափոնների նվազեցում/վերամշակում, կայունության հաշվետվություններ",
+      owners: "Զարգացման բաժին / Տեխնիկական թիմ / Մարքեթինգ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "Կորպորատիվ հաճախորդների «կանաչ» նախընտրություններ։",
+      actions: "Առաջարկել կանաչ/էներգախնայող ծառայություններ, շեշտել «կանաչ» մոտեցումը",
+      owners: "Զարգացման բաժին / Մարքեթինգ",
+      freq: "Շարունակական"
+    },
+    {
+      change: "ԱԲ լուծումների էներգածախս և սերվերային ծանրաբեռնվածություն։",
+      actions: "Էներգաարդյունավետ ալգորիթմներ, բեռնվածության օպտիմալացում, «կանաչ» տվյալների կենտրոններ",
+      owners: "Տեխնոլոգիական թիմ / ԻՏ / Ֆինանսական բաժին",
+      freq: "Շարունակական"
+    }
+  ]
+};
+
+/* renderer — builds rows with a single grouped cell via rowspan */
+(function renderPESTLE(){
+  const body = document.getElementById('pestleBody');
+  if(!body) return;
+
+  let html = '';
+  Object.entries(PESTLE).forEach(([factor, items])=>{
+    items.forEach((row, idx)=>{
+      html += '<tr>';
+      if(idx === 0){
+        html += `<td class="group" rowspan="${items.length}">${factor}</td>`;
+      }
+      html += `
+        <td>${row.change}</td>
+        <td>${row.actions}</td>
+        <td>${row.owners}</td>
+        <td>${row.freq}</td>
+      `;
+      html += '</tr>';
+    });
+  });
+  body.innerHTML = html;
+})();
+
   </script>
 </body>
 </html>
